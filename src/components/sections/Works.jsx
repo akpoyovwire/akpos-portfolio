@@ -4,7 +4,8 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
-import { SiTypescript, SiReact, SiSupabase, SiPostgresql, SiVercel } from "react-icons/si";
+import { SiTypescript, SiReact, SiSupabase, SiPostgresql, SiVercel, SiHtml5, SiCss3, SiJavascript, SiSpringboot, SiNextdotjs, SiDocker } from "react-icons/si";
+import { FaSearch, FaJava } from "react-icons/fa";
 import SectionSide from "./SectionSide";
 import WorksArrows from "./WorksArrows";
 import {
@@ -69,6 +70,14 @@ const TOOLS = {
   supabase: { label: "Supabase", Icon: SiSupabase },
   postgresql: { label: "PostgreSQL", Icon: SiPostgresql },
   vercel: { label: "Vercel", Icon: SiVercel },
+  html: { label: "HTML", Icon: SiHtml5 },
+  css: { label: "CSS", Icon: SiCss3 },
+  javascript: { label: "Javascript", Icon: SiJavascript },
+  research: { label: "Search", Icon: FaSearch },
+  java: { label: "Java", Icon: FaJava },
+  springboot: { label: "Spring Boot", Icon: SiSpringboot },
+  nextjs: { label: "Next.js", Icon: SiNextdotjs },
+  docker: { label: "Docker", Icon: SiDocker },
 };
 
 // Default detail fields for works that aren't ready yet
@@ -97,9 +106,48 @@ const WORKS = [
     team: "Solo",
     tools: ["typescript", "react", "supabase", "postgresql", "vercel"],
   },
-  { name: "#2", link: null, image: null, appLogo: PLACEHOLDER_LOGO, ...EMPTY },
-  { name: "#3", link: null, image: null, appLogo: PLACEHOLDER_LOGO, ...EMPTY },
-  { name: "#4", link: null, image: null, appLogo: PLACEHOLDER_LOGO, ...EMPTY },
+  {
+    name: "EduLink360",
+    link: "https://github.com/Ukashatu40/flexisaf-edtech1-backend",
+    image: "/images/edulink360.jpg",
+    appLogo: "/logos/edulink360-logo.png",
+    title: "EduLink360",
+    details:
+      "EduLink360 is an educational technology platform for FlexiSAF Edusoft Limited that connects students, teachers and career guidance in one place. Its Spring Boot backend handles secure JWT sign-in for both roles, role-based access, live dashboards, classroom and course management, an assignment system with file support, messaging and notifications, plus career quizzes, career stories and digital portfolios for students. Built as a team project.",
+    period: "2026",
+    role: "Backend",
+    sector: "Education Technology",
+    team: "Collaboration",
+    tools: ["java", "springboot", "postgresql", "docker"],
+  },
+   {
+    name: "Natural Green",
+    link: "https://natural-green.vercel.app/",
+    image: "/images/natural-green.jpg",
+    appLogo: "/logos/natural-green-logo.png",
+    title: "Natural Green",
+    details:
+      "Natural Green is an environmental research project that turns complex climate and nature topics into plain-language knowledge people can act on. The research draws on credible sources to cover the mission, the environment, why it matters, the threats it faces and how to protect it, and the findings are presented through an interactive hexagon map instead of a standard menu. Researched, designed and built in collaboration with AduosoNet.",
+    period: "2026",
+    role: "Research, Design, Frontend & Deployment",
+    sector: "Environmental Research",
+    team: "Collaboration",
+    tools: ["research", "html", "css", "javascript", "vercel"],
+  },
+  {
+    name: "Instant",
+    link: "https://instant-v1.vercel.app/",
+    image: "/images/instant.jpg",
+    appLogo: "/logos/instant-logo.png",
+    title: "Instant",
+    details:
+      "Instant is a local services marketplace that helps people find and compare trusted service providers in minutes, read reviews and book with confidence. It has a customer app, a provider hub and an admin portal, and is currently in its coming-soon phase. Built as a team project with Next.js and deployed on Vercel.",
+    period: "2026",
+    role: "Developer",
+    sector: "Local Services",
+    team: "Collaboration",
+    tools: ["nextjs", "react", "typescript", "vercel"],
+  },
   { name: "#5", link: null, image: null, appLogo: PLACEHOLDER_LOGO, ...EMPTY },
 ];
 

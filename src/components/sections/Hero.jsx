@@ -1,9 +1,10 @@
 import React, { useState } from "react"
 import { motion } from "framer-motion"
-import { Mail, Github, Linkedin } from "lucide-react"
+import { Mail, Github, Linkedin, ChevronDown } from "lucide-react"
 import { FaMedium } from "react-icons/fa"
 import WaterRipple from "../effects/WaterRipple"
 import HeroFingerWater from "../effects/HeroFingerWater"
+import { HERO_IMAGE, HERO_VIDEO, HERO_USE_VIDEO } from "../../preload"
 
 /*
   Hero animations - why they are CSS keyframes now
@@ -35,7 +36,8 @@ const HERO_CSS = `
 /* the hero is as tall as the VISIBLE screen (svh). 100vh on a phone counts the area under the address bar too,
    so the hero was taller than the screen and the profile picture sat half below the fold. svh never changes
    while scrolling, so About's pin still lines up. */
-.hero-section { min-height: 100vh; min-height: 100svh; }
+/* exactly one screen tall (not min-height), so content can never stretch the hero past the screen. The 32rem floor only matters on very short landscape phones. */
+.hero-section { height: 100vh; height: 100svh; min-height: 32rem; }
 .hero-name-window {
   position: relative;
   display: inline-block;
@@ -100,9 +102,133 @@ const HERO_CSS = `
 .hero-pulse { animation: hero-pulse 1.6s ease-in-out 2.5s infinite; }
 @keyframes hero-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.85); } }
 
+/* ---- tagline: same font as the nav bar (Space Grotesk, caps, tracked). Each word reacts on hover.
+   Only transform / opacity / colour change, so it stays on the compositor and never touches layout. ---- */
+.hero-tag {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.75em;
+  row-gap: 0.2em;
+  max-width: 92vw;
+  font-family: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 500;
+  font-size: clamp(0.85rem, 0.55rem + 1.3vw, 1.6rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: #EDEDF2;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+.hero-tag-word {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.2em;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease, color 0.25s ease;
+}
+/* the orange underline sweeps in from the left (scaleX, so no layout) */
+.hero-tag-word::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0.14em; /* the tracking adds space after the last letter */
+  bottom: 0;
+  height: 2px;
+  background: #E4572E;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* hover only on real mice: a tap would leave "hover" stuck on a phone */
+@media (hover: hover) and (pointer: fine) {
+  .hero-tag:hover .hero-tag-word { opacity: 0.45; }
+  .hero-tag .hero-tag-word:hover { opacity: 1; color: #fff; transform: translateY(-5px) scale(1.07); }
+  .hero-tag .hero-tag-word:hover::after { transform: scaleX(1); }
+}
+
+/* ---- contact icons: a soft "I'm here" pulse behind each one, rippling across the row ----
+   --pulse is the icon's colour as "r,g,b", --i its position (0..3). Transform + opacity only. */
+.hero-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+}
+.hero-icon > svg { position: relative; z-index: 1; }
+.hero-icon::before,
+.hero-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation-delay: calc(var(--i) * 0.35s);
+}
+.hero-icon::before {
+  background: radial-gradient(circle, rgba(var(--pulse), 0.5) 0%, rgba(var(--pulse), 0.16) 45%, rgba(var(--pulse), 0) 70%);
+  animation: hero-glow 2.8s ease-in-out infinite;
+}
+.hero-icon::after {
+  border: 1.5px solid rgba(var(--pulse), 0.6);
+  animation: hero-ring 2.8s ease-out infinite;
+}
+@keyframes hero-glow {
+  0%, 100% { transform: scale(0.85); opacity: 0.35; }
+  50%      { transform: scale(1.25); opacity: 1; }
+}
+@keyframes hero-ring {
+  0%       { transform: scale(0.8); opacity: 0.7; }
+  80%, 100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* ---- down arrow (same look as the footer's): click glides to About ---- */
+.hero-down {
+  position: absolute;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  margin-left: -1.5rem;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  color: #fff;
+  background: rgba(31, 30, 36, 0.6);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 9999px;
+  touch-action: manipulation;
+  animation: hero-nudge 1.8s ease-in-out infinite;
+  transition: background 0.25s ease;
+}
+@media (min-width: 768px) {
+  .hero-down { width: 3.5rem; height: 3.5rem; margin-left: -1.75rem; bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px)); }
+}
+.hero-down::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: hero-down-ring 1.8s ease-out infinite;
+}
+.hero-down:hover { background: rgba(31, 30, 36, 0.85); }
+.hero-down:focus-visible { outline: 2px solid #4fa3d1; outline-offset: 3px; }
+@keyframes hero-nudge { 50% { transform: translateY(6px); } }
+@keyframes hero-down-ring {
+  0%   { transform: scale(1);   opacity: 0.7; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-name-window, .hero-name-text, .hero-name-caret,
-  .hero-piece, .hero-puzzle, .hero-pulse { animation: none !important; }
+  .hero-piece, .hero-puzzle, .hero-pulse,
+  .hero-icon::before, .hero-icon::after,
+  .hero-down, .hero-down::after { animation: none !important; }
+  .hero-tag-word, .hero-tag-word::after { transition: none; }
 }
 `
 
@@ -167,6 +293,22 @@ const PIECES = [
   oy: ((r + 0.5) / ROWS) * 100,
 }))
 
+const TAGLINE = ["Build.", "Secure.", "Innovate.", "Educate."]
+
+// "pulse" is the glow colour as r,g,b (the icon's own colour, brightened where it would be too dark on the picture)
+const CONTACTS = [
+  { label: "Email", icon: <Mail size={20} color="#D14836" />, href: "mailto:ogbonakposfficial@gmail.com", slideFrom: "top", pulse: "209,72,54" },
+  { label: "GitHub", icon: <Github size={20} color="#FFFFFF" />, href: "https://github.com/akpoyovwire", slideFrom: "bottom", pulse: "255,255,255" },
+  { label: "LinkedIn", icon: <Linkedin size={20} color="#0A66C2" />, href: "https://www.linkedin.com/in/akpoyovwire", slideFrom: "top", pulse: "70,150,235" },
+  { label: "Medium", icon: <FaMedium size={22} color="#FFFFFF" />, href: "https://medium.com/@dahgrate", slideFrom: "bottom", pulse: "255,255,255" },
+]
+
+// Down arrow: asks App's Lenis for a smooth glide to #about. If nothing handles the event, fall back to the browser's own.
+function goAbout() {
+  const ev = new CustomEvent("lenis:scroll-to", { detail: { id: "about" }, cancelable: true })
+  if (window.dispatchEvent(ev)) document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })
+}
+
 export default function Hero(){
     // true once the puzzle has finished assembling: swap the 8 pieces for one plain image
     const [unfolded, setUnfolded] = useState(
@@ -187,11 +329,11 @@ export default function Hero(){
   id="home"
   initial="hidden"
   animate="visible"
-  className="hero-section relative px-5 sm:px-6 py-28 md:py-48 text-center flex flex-col items-center justify-center overflow-hidden"
+  className="hero-section relative px-5 sm:px-6 pt-24 pb-28 md:pt-28 md:pb-32 text-center flex flex-col items-center justify-center overflow-hidden"
 >
  
      {/* VIDEO BACKGROUND with water ripples */}
-   <WaterRipple src="/videos/herovid2.mp4" />
+   <WaterRipple src={HERO_USE_VIDEO ? HERO_VIDEO : HERO_IMAGE} type={HERO_USE_VIDEO ? "video" : "image"} />
 
   {/* Overlay for darkness */}
   <div className="absolute inset-0 bg-black/40"></div>
@@ -255,7 +397,8 @@ export default function Hero(){
 
 <h2
   aria-label="AKPOYOVWIRE"
-  className="text-4xl sm:text-6xl md:text-8xl over-the-rainbow-regular mb-4 pb-8 leading-[1.35] overflow-hidden whitespace-nowrap relative text-[#EDEDF2]"
+  className="over-the-rainbow-regular mb-2 pb-4 leading-[1.35] overflow-hidden whitespace-nowrap relative text-[#EDEDF2]"
+  style={{ fontSize: "clamp(2.25rem, min(11vw, 15svh), 6rem)" }}
 >
   <span className="hero-name-window" aria-hidden="true">
     <span className="hero-name-text">AKPOYOVWIRE</span>
@@ -263,44 +406,26 @@ export default function Hero(){
   </span>
 </h2>
 
-  {/* Added mb-12 for spacing below this line */}
+  {/* Tagline: nav-bar font, bigger, every word reacts on hover (see .hero-tag in HERO_CSS) */}
   <motion.p
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ delay: 2, duration: 1 }}
-className="text-base sm:text-lg relative text-[#EDEDF2] mb-8 md:mb-12 bebas-neue-regular -mt-5"
+    className="hero-tag relative mb-5 md:mb-7"
   >
-    Build. Secure. Innovate. Educate.
+    {TAGLINE.map((word, i) => (
+      <span key={word} className="hero-tag-word">{word}</span>
+    ))}
   </motion.p>
 
-  {/* Floating Contact Icons with entrance */}
-  <motion.div className="flex gap-5 md:gap-6">
-    {[
-      {
-        icon: <Mail size={20} color="#D14836" />,
-        href: "mailto:ogbonakposfficial@gmail.com",
-        slideFrom: "top",
-      },
-      {
-        icon: <Github size={20} color="#FFFFFF" />,
-        href: "https://github.com/akpoyovwire",
-        slideFrom: "bottom",
-      },
-      {
-        icon: <Linkedin size={20} color="#0A66C2" />,
-        href: "https://www.linkedin.com/in/akpoyovwire",
-        slideFrom: "top",
-      },
-      {
-        icon: <FaMedium size={22} color="#000000" />,
-        href: "https://medium.com/@dahgrate",
-        slideFrom: "bottom",
-      },
-    ].map((link, idx) => (
+  {/* Floating Contact Icons with entrance, each with a soft pulse behind it */}
+  <motion.div className="relative z-10 flex gap-0">
+    {CONTACTS.map((link, idx) => (
       <motion.a
-        key={idx}
+        key={link.label}
         href={link.href}
-        target="_blank"
+        aria-label={link.label}
+        {...(link.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
         initial={{ opacity: 0, y: link.slideFrom === "top" ? -50 : 50 }}
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 1, ease: "easeOut" }}
@@ -308,6 +433,8 @@ className="text-base sm:text-lg relative text-[#EDEDF2] mb-8 md:mb-12 bebas-neue
         whileHover={{ scale: 1.1 }}
       >
         <motion.div
+          className="hero-icon"
+          style={{ "--pulse": link.pulse, "--i": idx }}
           animate={{ y: [0, -5, 0] }}
           transition={{
             duration: 2,
@@ -320,6 +447,11 @@ className="text-base sm:text-lg relative text-[#EDEDF2] mb-8 md:mb-12 bebas-neue
       </motion.a>
     ))}
   </motion.div>
+
+  {/* Down arrow, bottom centre: glides to the About section */}
+  <button type="button" className="hero-down" aria-label="Scroll down to About" onClick={goAbout}>
+    <ChevronDown size={26} aria-hidden="true" />
+  </button>
 </motion.section>
 
         </>

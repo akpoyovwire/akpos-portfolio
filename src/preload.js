@@ -1,26 +1,37 @@
 // src/preload.js
-// Warms the browser's cache while the intro is writing, so by the time the site appears the images are
-// already downloaded AND decoded, and the hero video is fully buffered and ready to go.
+// Warms the browser's cache while the intro is writing, so by the time the site appears the hero picture is
+// already downloaded AND decoded. Everything else waits until the visitor has actually arrived on the hero.
 //
 // Three tiers, so the intro is never held up by things the visitor doesn't need yet:
-//   1. CRITICAL (+ the hero video)  - needed the moment the intro ends. The intro waits for these (hard cap below).
-//   2. SECOND   - Activity cards, game art, listening-room art, artist images. Starts right after tier 1,
-//                 never blocks the intro, low network priority.
-//   3. IDLE     - pop-up code, then the listening-room audio. Starts when the site is up and the browser is idle.
+//   1. CRITICAL (the hero picture first) - needed the moment the intro ends. The intro waits for these
+//                 (hard cap below). Nothing else is downloading while the intro writes, so the hero gets
+//                 the whole connection.
+//   2. SECOND   - Works / Activity cards, game art, listening-room art, artist images. Starts as the visitor
+//                 enters the hero (prefetchIdle, called by App when the intro is done), low network priority.
+//   3. AUDIO    - pop-up code, then the listening-room audio. Follows tier 2, when the browser is idle.
 //
-// THE HERO VIDEO
-//   This file now owns the one and only hero <video> element. It is created when the intro starts (so it
-//   downloads and buffers during the writing), parked invisibly, and held paused. The intro fires
-//   "hero:video-start" about 0.4s before it finishes fading, so the video is already ~0.4s in when you see
-//   it. WaterRipple adopts this same element (acquireHeroVideo) instead of making a second one, so there is
-//   no second download, no second decode and no restart.
+// THE HERO BACKGROUND
+//   One switch below (HERO_USE_VIDEO) decides what the hero shows, and Hero.jsx reads the same constants.
+//   false = the still picture (herovid2.jpg). It is decoded during the intro with the same CORS mode that
+//           WaterRipple's <img> uses, so the browser hands over the ready copy instead of loading it twice.
+//   true  = the video (herovid2.mp4, which has to exist in public/videos/). This file then owns the one hero
+//           <video> element: it is created when the intro starts, parked invisibly and held paused. The intro
+//           fires "hero:video-start" about 0.4s before it finishes fading. WaterRipple adopts this same
+//           element (acquireHeroVideo), so there is no second download, no second decode and no restart.
 
 const DEADLINE_MS = 4500; // the intro never waits longer than this for tier 1, whatever the connection
 const VIDEO_WAIT_MS = 4000; // ...and never longer than this for the video to be playable
 const PRELOAD_AUDIO = true; // set false to skip priming the listening-room audio
+const TIER2_DELAY_MS = 400; // after the hero appears, wait this long so its first animations paint before downloads start
+
+// ---- the hero background: ONE switch, shared with Hero.jsx ----
+export const HERO_USE_VIDEO = false; // false = still image, true = video (needs public/videos/herovid2.mp4)
+export const HERO_IMAGE = "/images/heroimg.jpg";
+export const HERO_VIDEO = "/videos/herovid2.mp4";
 
 // needed the moment the intro ends
 const CRITICAL = [
+  ...(HERO_USE_VIDEO ? [] : [HERO_IMAGE]), // first, so it starts downloading first
   "/map/section-map-bg.svg",
   "/logos/logo.svg",
   "/images/profile.jpg",
@@ -41,7 +52,6 @@ const CRITICAL = [
   "/logos/app-placeholder.png",
   "/images/footer.jpg",
 ];
-const VIDEO = "/videos/herovid2.mp4";
 
 // tier 2: Activity Center cards + game art (the same list the Activity data uses)
 const SECOND = [
@@ -49,6 +59,10 @@ const SECOND = [
   "/images/tictac.jpg", "/images/rps.jpg", "/images/wordon.jpg", "/images/quiz.jpg",
   "/logos/logo.png",
   "/icons/hand-rock.svg", "/icons/hand-scissors.svg",
+  // Works section
+  "/images/natural-green.jpg", "/logos/natural-green-logo.png",
+  "/images/edulink360.jpg", "/logos/edulink360-logo.png",
+  "/images/instant.jpg", "/logos/instant-logo.png",
 ];
 
 const started_ = new Set(); // every image URL we already asked for, so nothing is fetched twice
@@ -66,6 +80,8 @@ function loadImage(src, low) {
     const img = new Image();
     img.decoding = "async";
     if (low) img.fetchPriority = "low";
+    // WaterRipple's <img> is crossOrigin="anonymous"; matching that is what lets the browser reuse this decoded copy
+    if (src === HERO_IMAGE) img.crossOrigin = "anonymous";
     img.src = src;
     const done = () => resolve();
     if (img.decode) {
@@ -131,7 +147,7 @@ function tryPlay(v) {
 }
 
 /** The one hero <video>. Created on first call; WaterRipple moves it into the hero. */
-export function acquireHeroVideo(src = VIDEO) {
+export function acquireHeroVideo(src = HERO_VIDEO) {
   if (!videoEl) {
     const v = document.createElement("video");
     v.muted = true;
@@ -222,36 +238,43 @@ function primeAudio(src) {
 export function preloadAssets() {
   if (started) return started;
   introRunning = true;
-  const v = acquireHeroVideo(); // starts downloading right now
+  // the video is only created (and downloaded) when the hero actually uses it
+  const v = HERO_USE_VIDEO ? acquireHeroVideo() : null; // starts downloading right now
+  // the hero picture gets a head start ALONE, so it has the whole connection; the rest of tier 1 follows.
+  // (the 1.5s race means a slow hero can never stop the other images from starting)
+  const heroFirst = HERO_USE_VIDEO
+    ? Promise.resolve()
+    : Promise.race([loadImage(HERO_IMAGE, false), new Promise((r) => setTimeout(r, 1500))]);
   const work = Promise.all([
-    pool(CRITICAL, 3, (s) => loadImage(s, false)),
-    lean() ? Promise.resolve() : waitVideo(v),
+    heroFirst.then(() => pool(CRITICAL, 3, (s) => loadImage(s, false))),
+    HERO_USE_VIDEO && !lean() ? waitVideo(v) : Promise.resolve(),
   ]);
   const cap = new Promise((r) => setTimeout(r, DEADLINE_MS));
   started = Promise.race([work, cap]).catch(() => {});
-
-  // tier 2 carries on in the background as soon as tier 1 is in; it never holds the intro
-  const second = async () => {
-    const { images } = await dataAssets();
-    await pool([...SECOND, ...images], 2, (s) => loadImage(s, true));
-  };
-  work.then(second, second).catch(() => {});
+  // tier 2 deliberately does NOT start here any more: while the intro writes, the hero gets the whole connection.
+  // It starts when the visitor reaches the hero, see prefetchIdle below.
   return started;
 }
 
 /** Kept so App.jsx doesn't change. The hero video is the live one now, so it is never torn down here. */
 export function releasePreload() {}
 
-/** Tier 3: when the site is up and the browser is idle - pop-up code first, then the audio. */
+/**
+ * Called by App the moment the intro is done, i.e. as the visitor lands on the hero.
+ * Order: the remaining images (low priority) -> pop-up code -> audio (only when the browser is idle).
+ */
 export function prefetchIdle() {
   const run = async () => {
+    const { images, audio } = await dataAssets();
+    await pool([...SECOND, ...images], 2, (s) => loadImage(s, true));
     import("./components/sections/ActivityCenter/PlayModal").catch(() => {});
     import("./components/sections/ActivityCenter/ListeningRoom/ListeningRoomModal").catch(() => {});
     import("./components/sections/ActivityCenter/MyAI/MonIAModal").catch(() => {});
-    const { images, audio } = await dataAssets();
-    await pool([...SECOND, ...images], 2, (s) => loadImage(s, true)); // no-ops for anything tier 2 already asked for
-    if (PRELOAD_AUDIO && !lean()) await pool(audio, 1, primeAudio);
+    if (PRELOAD_AUDIO && !lean()) {
+      const prime = () => pool(audio, 1, primeAudio);
+      if ("requestIdleCallback" in window) requestIdleCallback(prime, { timeout: 3000 });
+      else prime();
+    }
   };
-  if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 4000 });
-  else setTimeout(run, 1500);
+  setTimeout(() => { run().catch(() => {}); }, TIER2_DELAY_MS);
 }

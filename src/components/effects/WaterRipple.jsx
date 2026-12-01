@@ -17,7 +17,7 @@ import { acquireHeroVideo, heroVideoMayPlay } from "../../preload"
   The plain <video>/<img> stays underneath, so if WebGL is unavailable it
   just shows normally.
 
-  --- Idle cost fix (this revision) ---
+  --- Idle cost fix ---
   Previously the render loop ran on every rAF tick for as long as this
   component was on screen at all, whether or not any ripple was actually
   active - and every one of those frames did a full-resolution texImage2D
@@ -34,6 +34,13 @@ import { acquireHeroVideo, heroVideoMayPlay } from "../../preload"
   is within its life window. The rest of the time the canvas is hidden and
   the always-playing <video>/<img> shows through directly - same visual
   result, none of the cost.
+
+  --- Loop fix (this revision) ---
+  The hero video is created in preload.js. If it was created without
+  loop=true it played once and froze on its last frame. WaterRipple now sets
+  loop / muted / playsInline itself when it adopts the element, and also
+  restarts the video on "ended" as a safety net, so the hero keeps replaying
+  no matter how preload.js created it.
 */
 
 /*
@@ -63,7 +70,7 @@ const TRAIL_SPEED = 130.0 // how fast a trail ring spreads, px per second (slowe
 // >>> THE DEPTH KNOB for the mouse trail on the hero <<<
 // 1 = gentle, 1.4 = clearly visible (default), 2 = deep, 2.5 = the most you should go before the picture starts to tear.
 // It scales how far each trail ripple pushes the video around AND how much light/dark the ripples are allowed to add.
-const TRAIL_DEPTH = 5
+const TRAIL_DEPTH = 2.5
 const TRAIL_POWER = 0.5 * TRAIL_DEPTH // strength of a trail ripple compared to a click one (0.5 = 50%)
 const SHADE_LIMIT = 0.1 * TRAIL_DEPTH // the most the ripples may brighten or darken the picture (0.1 = 10%)
 
@@ -157,10 +164,25 @@ export default function WaterRipple({ src, type = "video" }) {
     const holder = holderRef.current
     const v = acquireHeroVideo(src)
     v.className = "absolute inset-0 w-full h-full object-cover"
+
+    // keep the hero replaying, whatever preload.js did when it created the element
+    v.loop = true
+    v.muted = true
+    v.playsInline = true
+
     holder.appendChild(v)
     mediaRef.current = v
+
+    // safety net: if something turns loop off, restart the video when it ends
+    const replay = () => {
+      v.currentTime = 0
+      if (heroVideoMayPlay()) v.play().catch(() => {})
+    }
+    v.addEventListener("ended", replay)
+
     if (heroVideoMayPlay() && v.paused) v.play().catch(() => {})
     return () => {
+      v.removeEventListener("ended", replay)
       if (v.parentNode === holder) holder.removeChild(v)
     }
   }, [type, src])
@@ -309,6 +331,8 @@ export default function WaterRipple({ src, type = "video" }) {
 
     // Upload a video frame to the GPU only when the video really has a new one (a 30fps video was being
     // re-uploaded 60 times a second). requestVideoFrameCallback tells us; images upload every frame as before.
+    // a still image never changes, so it is uploaded to the GPU once, not every frame
+    let imageUploaded = false
     const canSkip = type === "video" && typeof media.requestVideoFrameCallback === "function"
     let frameReady = true
     let vfcId = 0
@@ -353,7 +377,13 @@ export default function WaterRipple({ src, type = "video" }) {
 
       const [mw, mh] = mediaSize()
       gl.bindTexture(gl.TEXTURE_2D, texture)
-      if (frameReady || !canSkip) {
+      if (type === "image") {
+        // a still picture never changes: upload it once, reuse the texture after that
+        if (!imageUploaded) {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, media)
+          imageUploaded = true
+        }
+      } else if (frameReady || !canSkip) {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, media)
         if (canSkip) frameReady = false
       }

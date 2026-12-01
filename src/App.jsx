@@ -165,6 +165,19 @@ const [introDone, setIntroDone] = useState(false)
 const [appReady, setAppReady] = useState(false)
 const lenisRef = useRef(null)
 
+// The hand cursor is only for devices with a real mouse / trackpad. This is the same condition index.css uses
+// to hide the native cursor, so a phone or tablet never gets the hand, and a desktop never ends up with no cursor.
+const [hasMouse, setHasMouse] = useState(
+  () => typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches
+)
+useEffect(() => {
+  const mq = window.matchMedia("(pointer: fine)")
+  const update = () => setHasMouse(mq.matches)
+  update()
+  mq.addEventListener("change", update)
+  return () => mq.removeEventListener("change", update)
+}, [])
+
 const pageBg = "linear-gradient(135deg, #1F1E24, #23241E)"
 
 // Shared full-bleed backdrop for every content section (previously painted
@@ -272,6 +285,17 @@ useEffect(() => {
     window.addEventListener("lenis:stop", onLenisStop)
     window.addEventListener("lenis:start", onLenisStart)
 
+    // The hero's down arrow asks for a smooth glide to a section ("lenis:scroll-to", detail: { id }).
+    // Hero -> About only travels the empty stretch above About's pin, so an eased scroll is safe here
+    // (the nav links below stay instant on purpose, see the note on `immediate: true`).
+    const onLenisScrollTo = (e) => {
+      const target = document.getElementById(e.detail && e.detail.id)
+      if (!target) return
+      e.preventDefault() // tells the sender it was handled
+      lenis.scrollTo(target, { duration: 1.3, easing: (x) => 1 - Math.pow(1 - x, 4) })
+    }
+    window.addEventListener("lenis:scroll-to", onLenisScrollTo)
+
     // NAV-LINK ARRIVAL SETTLE
     // `immediate: true` below has to stay a hard, instant jump - About's
     // GSAP pin and the SectionStack's scroll-linked transforms both read
@@ -322,6 +346,7 @@ useEffect(() => {
       document.removeEventListener("click", onAnchorClick)
       window.removeEventListener("lenis:stop", onLenisStop)
       window.removeEventListener("lenis:start", onLenisStart)
+      window.removeEventListener("lenis:scroll-to", onLenisScrollTo)
       lenis.destroy()
     }
   }, [])
@@ -410,7 +435,7 @@ return (
     }}
   />
 )}
-<CustomCursor />
+{hasMouse && <CustomCursor />}
 
 {appReady && (
 <>
