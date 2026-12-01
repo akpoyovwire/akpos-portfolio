@@ -40,6 +40,11 @@ const MAX_FOAM = 70
 const MAX_SPLASH = 40
 const GRAVITY = 1100 // px per second squared
 
+// ---- what is drawn on top of the hero (the video ripple underneath is NOT affected by any of these) ----
+const SHOW_WAKE = false // the white "V" / angle of two lines joining at the finger, plus the little cross-arcs between them
+const SHOW_FOAM = true // tiny white specks along the path
+const SHOW_SPLASH = true // droplets thrown up when the finger moves fast
+
 export default function HeroFingerWater({ light = "255,255,255", dark = "6,14,28" }) {
   const canvasRef = useRef(null)
 
@@ -126,7 +131,7 @@ export default function HeroFingerWater({ light = "255,255,255", dark = "6,14,28
           )
         }
         // foam specks along the channel
-        if (Math.random() < 0.55 && foam.length < MAX_FOAM) {
+        if (SHOW_FOAM && Math.random() < 0.55 && foam.length < MAX_FOAM) {
           const side = (Math.random() - 0.5) * 2
           foam.push({
             x: f.x - Math.cos(heading) * 6 + -Math.sin(heading) * side * 7,
@@ -138,7 +143,7 @@ export default function HeroFingerWater({ light = "255,255,255", dark = "6,14,28
           })
         }
         // splash when the finger is fast
-        if (speed > 4.2 && now - lastSplash > 70 && splash.length < MAX_SPLASH) {
+        if (SHOW_SPLASH && speed > 4.2 && now - lastSplash > 70 && splash.length < MAX_SPLASH) {
           lastSplash = now
           const n = 2 + Math.floor(Math.random() * 3)
           for (let i = 0; i < n; i++) {
@@ -166,7 +171,7 @@ export default function HeroFingerWater({ light = "255,255,255", dark = "6,14,28
       ctx.lineJoin = "round"
 
       // ---- the bow wake: curved arms that follow the path ----
-      if (hist.length > 3) {
+      if (SHOW_WAKE && hist.length > 3) {
         const pts = [] // from the finger backwards: {x, y, nx, ny, s, k}
         let s = 0
         let prev = { x: f.x, y: f.y }

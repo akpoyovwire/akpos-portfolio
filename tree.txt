@@ -1,5 +1,5 @@
 Folder PATH listing
-Volume serial number is 422F-4BE9
+Volume serial number is 0000019A 422F:4BE9
 C:.
 |   .env.example
 |   .env.local
@@ -11,7 +11,6 @@ C:.
 |   package.json
 |   postcss.config.js
 |   README.md
-|   structure.txt
 |   tailwind.config.js
 |   tree.txt
 |   vercel.json
@@ -34,7 +33,6 @@ C:.
 |               98890ad2-aabe-4dc5-95af-86b44bd726ae.json
 |               9edc8205-465e-4bbf-a253-cd3f949f5c3c.json
 |               d221f573-1b42-4316-a6ae-a6fd43c5293c.json
-|               d7c03264-e592-4048-817d-0a7a4006e190.json
 |               e6493404-11da-404b-bf85-ca5a078e6def.json
 |               edf77b31-f963-4ce8-bd1c-588323eb34e8.json
 |               ee6e165f-9720-4fbf-ba7d-7253c98fb6b3.json
@@ -17945,6 +17943,7 @@ C:.
 |   |       2026-10-5-spinning-globe-chikiyugi.mp3
 |   |       COPING MECHANISM.mp3
 |   |       ENJOY THE SHOW.mp3
+|   |       goodbye-end-of-the-road.mp3
 |   |       how could you.mp3
 |   |       SPINNING GLOBE.mp3
 |   |       YESTER ME YESTER YOU YESTER DAY SONG.mp3
@@ -17961,14 +17960,19 @@ C:.
 |   |   |   aiexp.jpg
 |   |   |   devexp.jpg
 |   |   |   duetdays.jpg
+|   |   |   edulink360.jpg
 |   |   |   footer.jpg
+|   |   |   heroimg.jpg
 |   |   |   howithink.jpg
+|   |   |   instant.jpg
 |   |   |   listen.jpg
+|   |   |   natural-green.jpg
 |   |   |   play.jpg
 |   |   |   profile.jpg
 |   |   |   quiz.jpg
 |   |   |   resexp.jpg
 |   |   |   rhetexp.jpg
+|   |   |   rishi-Hdv6LhuZfqU-unsplash.jpg
 |   |   |   rps.jpg
 |   |   |   secexp.jpg
 |   |   |   tictac.jpg
@@ -17977,6 +17981,9 @@ C:.
 |   |   |   whoami.jpg
 |   |   |   wordon.jpg
 |   |   |   
+|   |   +---goodbye
+|   |   |       goodbye-end-of-the-road-art.jpg
+|   |   |       
 |   |   \---listening
 |   |       |   2026-10-1-yester-me-yester-you-yesterday-art.jpg
 |   |       |   2026-10-2-enjoy-the-show-art.jpg
@@ -17994,14 +18001,20 @@ C:.
 |   +---logos
 |   |       app-placeholder.png
 |   |       duetdays-logo.png
+|   |       edulink360-logo.png
+|   |       instant-logo.png
 |   |       logo.png
 |   |       logo.svg
+|   |       natural-green-logo.png
 |   |       
 |   +---map
 |   |       section-map-bg.svg
 |   |       
 |   \---videos
-|           herovid2.mp4
+|           248709_medium.mp4
+|           herovi2.jpg
+|           herovid.mp4
+|           sebastian-schuster-VPzoA-4QcWw-unsplash.jpg
 |           
 +---scripts
 |   |   add-artist-image.mjs
@@ -18043,11 +18056,15 @@ C:.
     |   App.jsx
     |   javascript.svg
     |   main.jsx
+    |   preload.js
     |   
     +---components
     |   +---effects
     |   |       CustomCursor.jsx
     |   |       CustomScrollbar.jsx
+    |   |       HeroFingerWater.jsx
+    |   |       MapBackground.jsx
+    |   |       mapData.js
     |   |       Ripple.jsx
     |   |       ScrollArrow.jsx
     |   |       ScrollToTop.jsx
@@ -18059,13 +18076,18 @@ C:.
     |   |       
     |   +---layout
     |   |       Footer.jsx
+    |   |       GoodbyePlayer.jsx
     |   |       Header.jsx
     |   |       
     |   \---sections
     |       |   About.jsx
     |       |   Expertise.jsx
     |       |   Hero.jsx
+    |       |   section-side.css
+    |       |   SectionSide.jsx
     |       |   Works.jsx
+    |       |   WorksArrows.jsx
+    |       |   worksStageLogic.js
     |       |   
     |       \---ActivityCenter
     |           |   ActivityCenter.jsx
@@ -18126,16 +18148,21 @@ C:.
     |                   RichText.jsx
     |                   
     +---data
+    |       goodbyeSong.json
     |       listeningRoom.json
     |       
-    \---styles
-            activity-center.css
-            effects.css
-            fonts.css
-            header-nav.css
-            index.css
-            listening-room.css
-            mon-ia.css
-            quiz.css
-            wordon.css
+    +---styles
+    |       activity-center.css
+    |       effects.css
+    |       fonts.css
+    |       footer.css
+    |       header-nav.css
+    |       index.css
+    |       listening-room.css
+    |       mon-ia.css
+    |       quiz.css
+    |       wordon.css
+    |       
+    \---utils
+            scrollMetrics.js
             
