@@ -1,6 +1,71 @@
 {
   "tracks": [
     {
+      "id": "2026-11-1-colonial-mentality",
+      "month": "2026-11",
+      "position": 1,
+      "title": "Colonial Mentality",
+      "artist": "Fela Kuti",
+      "artwork": "/images/listening/2026-11-1-colonial-mentality-art.jpg",
+      "artistImage": "/images/listening/artists/fela-kuti.png",
+      "audio": "/audio/2026-11-1-colonial-mentality.mp3",
+      "commentary": null,
+      "spotifyUrl": "https://open.spotify.com/track/12tG3QzQm0fo8uNcISKuvY",
+      "published": true
+    },
+    {
+      "id": "2026-11-2-divine",
+      "month": "2026-11",
+      "position": 2,
+      "title": "Divine",
+      "artist": "Rema",
+      "artwork": "/images/listening/2026-11-2-divine-art.jpg",
+      "artistImage": "/images/listening/artists/rema.png",
+      "audio": "/audio/2026-11-2-divine.mp3",
+      "commentary": null,
+      "spotifyUrl": "https://open.spotify.com/track/0F4jWjwRWkNAsnrL5exT1o",
+      "published": true
+    },
+    {
+      "id": "2026-11-3-majek-fashek-in-a-new-york",
+      "month": "2026-11",
+      "position": 3,
+      "title": "Majek Fashek In A New York",
+      "artist": "Majek Fashek",
+      "artwork": "/images/listening/2026-11-3-majek-fashek-in-a-new-york-art.jpg",
+      "artistImage": "/images/listening/artists/majek-fashek.png",
+      "audio": "/audio/2026-11-3-majek-fashek-in-a-new-york.mp3",
+      "commentary": null,
+      "spotifyUrl": "https://open.spotify.com/track/3TR5thNT4XPPstfh9GdjwQ",
+      "published": true
+    },
+    {
+      "id": "2026-11-4-raindance-feat-tems",
+      "month": "2026-11",
+      "position": 4,
+      "title": "Raindance (feat. Tems)",
+      "artist": "Dave",
+      "artwork": "/images/listening/2026-11-4-raindance-feat-tems-art.jpg",
+      "artistImage": "/images/listening/artists/dave.png",
+      "audio": "/audio/2026-11-4-raindance-feat-tems.mp3",
+      "commentary": null,
+      "spotifyUrl": "https://open.spotify.com/track/3oTuTpF1F3A7rEC6RKsMRz",
+      "published": true
+    },
+    {
+      "id": "2026-11-5-parachute",
+      "month": "2026-11",
+      "position": 5,
+      "title": "Parachute",
+      "artist": "Hayley Williams",
+      "artwork": "/images/listening/2026-11-5-parachute-art.jpg",
+      "artistImage": "/images/listening/artists/hayley-williams.png",
+      "audio": "/audio/2026-11-5-parachute.mp3",
+      "commentary": null,
+      "spotifyUrl": "https://open.spotify.com/track/5iALdwbhnUHa8zGStA3h1J",
+      "published": true
+    },
+    {
       "id": "2026-10-1-yester-me-yester-you-yesterday",
       "month": "2026-10",
       "position": 1,
